@@ -104,6 +104,27 @@ def get_trace_events(trace_id: int) -> list[dict]:
         return [dict(r) for r in rows]
 
 
+def save_ai_prediction(
+    fault_type: str,
+    fiber_length: float,
+    fault_location: float | None,
+    metrics: dict,
+    points_count: int = 1000,
+) -> int:
+    loc_txt = f"@{fault_location}km" if fault_location is not None else ""
+    result = {
+        "filename": f"AI_{fault_type}{loc_txt}.sim",
+        "points_count": points_count,
+        "metadata_count": 0,
+        "total_distance_km": round(float(fiber_length), 4),
+        "total_loss_db": round(float(metrics.get("power_drop", 0.0)), 4),
+        "attenuation_db_per_km": round(float(metrics.get("avg_attenuation", 0.0)), 4),
+        "status": f"AI: {fault_type}",
+        "events": [],
+    }
+    return save_analysis(result)
+
+
 if __name__ == "__main__":
     from analyzer import analyze_otdr_file
 
